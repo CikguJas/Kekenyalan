@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PdP Interaktif: Kekenyalan</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom styles for the theme */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+            /* Added subtle dot pattern for texture */
+            background-image: radial-gradient(circle at 1px 1px, #d1d5db 0.5px, transparent 0);
+            background-size: 20px 20px;
+        }
+        .theme-bg { background-color: #ffffff; }
+        .theme-text { color: #1f2937; } /* Dark gray text */
+        .theme-primary { color: #0ea5e9; } /* Sky Blue */
+        .theme-accent { color: #38bdf8; } /* Lighter Sky Blue */
+        
+        .btn-primary, .btn-ai {
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background-color: #0ea5e9;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: 2px solid #0ea5e9;
+        }
+        .btn-primary:hover {
+            background-color: #ffffff;
+            color: #0ea5e9;
+            box-shadow: 0 4px 15px rgba(14, 165, 233, 0.2);
+            transform: translateY(-2px);
+        }
+        .btn-ai {
+            background: linear-gradient(45deg, #0ea5e9, #0284c7);
+            color: white;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            box-shadow: 0 2px 8px rgba(14, 165, 233, 0.4);
+        }
+        .btn-ai:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.6);
+        }
+        /* Added active state for button press feedback */
+        .btn-primary:active, .btn-ai:active {
+            transform: scale(0.98);
+        }
+
+        .nav-item {
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            color: #374151; /* Gray-700 */
+        }
+        .nav-item.active {
+            background-color: #0ea5e9;
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(14, 165, 233, 0.3);
+        }
+        .nav-item:not(.active):hover {
+            background-color: #e0f2fe; /* sky-100 */
+            color: #0ea5e9;
+        }
+
+        /* Upgraded card styles */
+        .card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb; /* gray-200 */
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border-top: 4px solid #0ea5e9;
+            /* Animation properties */
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(14, 165, 233, 0.15);
+        }
+        /* Keyframes for card animation */
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Gradient for main titles */
+        .title-gradient {
+            background: linear-gradient(45deg, #0ea5e9, #0284c7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+
+        .quiz-option {
+            background-color: #f9fafb; /* gray-50 */
+            border: 2px solid #d1d5db; /* gray-300 */
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover {
+            background-color: #e0f2fe;
+            border-color: #38bdf8;
+            transform: scale(1.02);
+        }
+        .quiz-option.correct {
+            background-color: #dcfce7; /* Green-100 */
+            border-color: #22c55e; /* Green-500 */
+            color: #15803d; /* Green-700 */
+        }
+        .quiz-option.incorrect {
+            background-color: #fee2e2; /* Red-100 */
+            border-color: #ef4444; /* Red-500 */
+            color: #b91c1c; /* Red-700 */
+        }
+        /* Spinner for loading state */
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid #0ea5e9;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Language Toggle */
+        .lang-toggle-label {
+            width: 80px;
+            height: 34px;
+            background-color: #e0f2fe;
+            border-radius: 17px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 5px;
+            transition: background-color 0.3s;
+        }
+        .lang-toggle-label::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #0ea5e9;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        #lang-toggle:checked + .lang-toggle-label::after {
+            transform: translateX(44px);
+        }
+        .lang-toggle-text {
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 1;
+        }
+        /* Accordion */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        /* Table styling */
+        .styled-table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 1rem;
+        }
+        .styled-table th, .styled-table td {
+            border: 1px solid #d1d5db;
+            padding: 0.75rem;
+            text-align: center;
+        }
+        .styled-table th {
+            background-color: #f3f4f6;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="theme-bg theme-text">
+
+    <div id="app-container" class="min-h-screen">
+        <!-- Header and Navigation -->
+        <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+            <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-3">
+                        <i data-lucide="atom" class="theme-primary"></i>
+                        <h1 class="text-xl md:text-2xl font-bold theme-primary">
+                            <span data-lang-key="headerTitle">Fizik T5:</span> <span class="text-gray-800" data-lang-key="headerSubtitle">Kekenyalan</span>
+                        </h1>
+                    </div>
+                    <div class="flex items-center space-x-1 md:space-x-2 text-xs sm:text-sm md:text-base">
+                        <div id="nav-nota" class="nav-item active" onclick="showView('nota')">
+                            <i data-lucide="notebook-text" class="inline-block md:hidden"></i>
+                            <span class="hidden md:inline" data-lang-key="navNote">Nota</span>
+                        </div>
+                         <div id="nav-amali" class="nav-item" onclick="showView('amali')">
+                            <i data-lucide="beaker" class="inline-block md:hidden"></i>
+                            <span class="hidden md:inline" data-lang-key="navAmali">Ujian Amali</span>
+                        </div>
+                        <div id="nav-spm" class="nav-item" onclick="showView('spm')">
+                            <i data-lucide="file-question" class="inline-block md:hidden"></i>
+                            <span class="hidden md:inline" data-lang-key="navSpm">Soalan SPM</span>
+                        </div>
+                        <div id="nav-kuiz" class="nav-item" onclick="showView('kuiz')">
+                            <i data-lucide="swords" class="inline-block md:hidden"></i>
+                            <span class="hidden md:inline" data-lang-key="navQuiz">Kuiz</span>
+                        </div>
+                        <div class="flex items-center ml-2">
+                            <input type="checkbox" id="lang-toggle" class="hidden" onchange="toggleLanguage()">
+                            <label for="lang-toggle" class="lang-toggle-label">
+                                <span class="lang-toggle-text text-sky-700">BM</span>
+                                <span class="lang-toggle-text text-gray-400">EN</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+            <!-- Interactive Notes View -->
+            <div id="view-nota">
+                 <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-extrabold title-gradient" data-lang-key="welcomeTitle">Selamat Datang ke Modul Kekenyalan!</h2>
+                    <p class="mt-2 text-lg text-gray-600" data-lang-key="welcomeSubtitle">Terokai konsep asas, dan gunakan AI untuk penjelasan lanjut!</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Cards with staggered animation delay -->
+                    <div class="card p-6" style="animation-delay: 0.1s;">
+                        <div class="flex-grow">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <i data-lucide="unfold-vertical" class="w-10 h-10 theme-primary"></i>
+                                <h3 id="title-1" data-lang-key="title1" class="text-2xl font-bold theme-accent">1. Apa itu Kekenyalan?</h3>
+                            </div>
+                            <p id="content-1" data-lang-key="content1" class="text-gray-600">
+                                Kekenyalan ialah sifat bahan yang membolehkannya kembali ke bentuk dan saiz asal selepas daya yang bertindak ke atasnya dialihkan. Contoh: spring, getah.
+                            </p>
+                        </div>
+                        <div class="mt-6">
+                             <button onclick="getExplanation('title1', 'content1')" class="btn-ai w-full" data-lang-key="btnExplain">✨ Terangkan Konsep Ini</button>
+                        </div>
+                    </div>
+                    <div class="card p-6" style="animation-delay: 0.2s;">
+                         <div class="flex-grow">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <i data-lucide="function-square" class="w-10 h-10 theme-primary"></i>
+                                <h3 id="title-2" data-lang-key="title2" class="text-2xl font-bold theme-accent">2. Hukum Hooke</h3>
+                            </div>
+                            <p id="content-2" data-lang-key="content2" class="text-gray-600">
+                                Hukum Hooke menyatakan bahawa pemanjangan spring, <span class="font-mono theme-primary">x</span>, adalah berkadar terus dengan daya, <span class="font-mono theme-primary">F</span>, yang bertindak ke atasnya, dengan syarat had kenyal tidak dilampaui.
+                            </p>
+                            <div class="my-2 bg-gray-50 p-2 rounded-lg">
+                                <img src="https://i.imgur.com/8a7o2n3.png" alt="Demonstrasi Hukum Hooke" class="w-full h-auto rounded-md">
+                            </div>
+                            <div class="bg-gray-100 p-4 rounded-lg text-center mt-2">
+                                <p class="text-xl font-mono theme-primary">F = kx</p>
+                                <p class="text-sm text-gray-500 mt-2" data-lang-key="formulaHooke">di mana <span class="font-mono">k</span> ialah pemalar spring.</p>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                             <button onclick="getExplanation('title2', 'content2')" class="btn-ai w-full" data-lang-key="btnExplain">✨ Terangkan Konsep Ini</button>
+                        </div>
+                    </div>
+                    <div class="card p-6" style="animation-delay: 0.3s;">
+                         <div class="flex-grow">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <i data-lucide="alert-triangle" class="w-10 h-10 theme-primary"></i>
+                                <h3 id="title-3" data-lang-key="title3" class="text-2xl font-bold theme-accent">3. Had Kenyal</h3>
+                            </div>
+                            <p id="content-3" data-lang-key="content3" class="text-gray-600">
+                                Had kenyal ialah daya maksimum yang boleh dikenakan pada suatu bahan tanpa menyebabkan ubah bentuk kekal. Jika daya melebihi had ini, objek tidak akan kembali ke bentuk asalnya.
+                            </p>
+                            <div class="my-4 bg-gray-50 p-2 rounded-lg">
+                                <img src="https://4.bp.blogspot.com/-I0lMfnnXyIk/UwSBcBAOHmI/AAAAAAAAEK4/kepfVhRlgTo/s1600/hadkenyal-06.png" alt="Graf Had Kenyal" class="w-full h-auto rounded-md">
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                             <button onclick="getExplanation('title3', 'content3')" class="btn-ai w-full" data-lang-key="btnExplain">✨ Terangkan Konsep Ini</button>
+                        </div>
+                    </div>
+                    <div class="card p-6 md:col-span-2 lg:col-span-1" style="animation-delay: 0.4s;">
+                         <div class="flex-grow">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <i data-lucide="line-chart" class="w-10 h-10 theme-primary"></i>
+                                <h3 id="title-4" data-lang-key="title4" class="text-2xl font-bold theme-accent">4. Graf Daya vs Pemanjangan</h3>
+                            </div>
+                            <div class="my-4 bg-gray-50 p-4 rounded-lg">
+                                <svg viewBox="0 0 100 100" class="w-full h-auto">
+                                    <line x1="10" y1="90" x2="90" y2="90" stroke="#4b5563" stroke-width="0.5"/>
+                                    <line x1="10" y1="90" x2="10" y2="10" stroke="#4b5563" stroke-width="0.5"/>
+                                    <text x="92" y="94" font-size="5" fill="#4b5563" class="font-sans">x (m)</text>
+                                    <text x="2" y="15" font-size="5" fill="#4b5563" class="font-sans">F (N)</text>
+                                    <text x="6" y="94" font-size="5" fill="#4b5563" class="font-sans">0</text>
+                                    <polygon points="10,90 70,30 10,30" fill="rgba(14, 165, 233, 0.2)"/>
+                                    <line x1="10" y1="90" x2="70" y2="30" stroke="#0ea5e9" stroke-width="1"/>
+                                    <text x="35" y="25" font-size="5" fill="#0ea5e9" data-lang-key="graphGradient">Kecerunan = k</text>
+                                    <text x="15" y="50" font-size="5" fill="#0ea5e9" data-lang-key="graphArea1">Luas = Tenaga</text>
+                                    <text x="15" y="56" font-size="5" fill="#0ea5e9" data-lang-key="graphArea2">Keupayaan Kenyal</text>
+                                </svg>
+                            </div>
+                            <p id="content-4" class="hidden" data-lang-key="content4">Graf F melawan x ialah satu garis lurus yang melalui asalan. Kecerunan graf mewakili pemalar spring, k. Luas di bawah graf mewakili Tenaga Keupayaan Kenyal.</p>
+                            <ul class="list-disc list-inside text-gray-600 space-y-2 text-sm" data-lang-key="content4_list"></ul>
+                        </div>
+                        <div class="mt-6">
+                             <button onclick="getExplanation('title4', 'content4')" class="btn-ai w-full" data-lang-key="btnExplain">✨ Terangkan Konsep Ini</button>
+                        </div>
+                    </div>
+                    <div class="card p-6" style="animation-delay: 0.5s;">
+                         <div class="flex-grow">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <i data-lucide="battery-charging" class="w-10 h-10 theme-primary"></i>
+                                <h3 id="title-5" data-lang-key="title5" class="text-2xl font-bold theme-accent">5. Tenaga Keupayaan Kenyal</h3>
+                            </div>
+                            <p id="content-5" data-lang-key="content5" class="text-gray-600 mb-4">
+                                Ia adalah tenaga yang tersimpan dalam objek kenyal apabila diregangkan atau dimampatkan. Formulanya ialah E_p = ½ Fx atau E_p = ½ kx².
+                            </p>
+                            <div class="my-4 bg-gray-50 p-2 rounded-lg flex-grow flex items-center justify-center">
+                                <img src="https://i.imgur.com/qL3bA1c.png" alt="Tenaga Keupayaan Kenyal dalam busur" class="max-h-48 h-auto rounded-md">
+                            </div>
+                        </div>
+                         <div class="mt-6">
+                             <button onclick="getExplanation('title5', 'content5')" class="btn-ai w-full" data-lang-key="btnExplain">✨ Terangkan Konsep Ini</button>
+                        </div>
+                    </div>
+                    <div class="card p-6" style="animation-delay: 0.6s;">
+                        <div class="flex-grow">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <i data-lucide="sliders-horizontal" class="w-10 h-10 theme-primary"></i>
+                                <h3 id="title-6" data-lang-key="title6" class="text-2xl font-bold theme-accent">6. Faktor & Pemalar Spring (k)</h3>
+                            </div>
+                            <p id="content-6" data-lang-key="content6" class="text-gray-600 mb-2">Nilai pemalar spring, k, dipengaruhi oleh: Jenis Bahan, Panjang Spring, Diameter Dawai, dan Diameter Gegelung.</p>
+                            <div class="my-4 bg-gray-50 p-2 rounded-lg flex-grow flex items-center justify-center">
+                                <img src="https://i.imgur.com/c1oF7T1.png" alt="Faktor mempengaruhi kekenyalan spring" class="max-h-48 h-auto rounded-md">
+                            </div>
+                        </div>
+                         <div class="mt-6">
+                             <button onclick="getExplanation('title6', 'content6')" class="btn-ai w-full" data-lang-key="btnExplain">✨ Terangkan Konsep Ini</button>
+                        </div>
+                    </div>
+                    <div class="card p-6 md:col-span-2 lg:col-span-3" style="animation-delay: 0.7s;">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <i data-lucide="flask-conical" class="w-10 h-10 theme-primary"></i>
+                            <h3 id="title-7" data-lang-key="title7" class="text-2xl font-bold theme-accent">7. Eksperimen Wajib Makmal</h3>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="font-bold text-lg theme-primary mb-2" data-lang-key="expAim">Tujuan:</h4>
+                                <p id="content-7" data-lang-key="content7" class="text-gray-600 mb-4">Mengkaji hubungan antara daya yang dikenakan, F, dengan pemanjangan spring, x.</p>
+                                <h4 class="font-bold text-lg theme-primary mb-2" data-lang-key="expApparatus">Radas:</h4>
+                                <ul class="list-disc list-inside text-gray-600 space-y-1 mb-4" data-lang-key="expApparatusList"></ul>
+                                <h4 class="font-bold text-lg theme-primary mb-2" data-lang-key="expProcedure">Prosedur Ringkas:</h4>
+                                <ol class="list-decimal list-inside text-gray-600 space-y-1" data-lang-key="expProcedureList"></ol>
+                            </div>
+                            <div class="flex items-center justify-center bg-gray-100 rounded-lg p-2 aspect-video">
+                                <iframe class="w-full h-full rounded-md" src="https://www.youtube.com/embed/fcn9LW_4PY4" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <button onclick="getExplanation('title7', 'content7')" class="btn-ai w-full" data-lang-key="btnExplainExp">✨ Terangkan Eksperimen Ini</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practical Test View -->
+            <div id="view-amali" class="hidden">
+                 <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-extrabold title-gradient" data-lang-key="amaliTitle">Soalan Lazim Ujian Amali</h2>
+                    <p class="mt-2 text-lg text-gray-600" data-lang-key="amaliSubtitle">Contoh soalan format Ujian Amali Berasaskan Standard (UABS) SPM.</p>
+                </div>
+                <div id="amali-accordion-container" class="space-y-4 max-w-4xl mx-auto">
+                    <!-- Amali questions will be generated here -->
+                </div>
+            </div>
+
+            <!-- SPM Questions View -->
+            <div id="view-spm" class="hidden">
+                 <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-extrabold title-gradient" data-lang-key="spmTitle">Koleksi Soalan SPM</h2>
+                    <p class="mt-2 text-lg text-gray-600" data-lang-key="spmSubtitle">Latih tubi soalan sebenar & ramalan dari 2021-2024.</p>
+                </div>
+                <div id="spm-accordion-container" class="space-y-4 max-w-4xl mx-auto">
+                    <!-- Accordion for each year will be generated here -->
+                </div>
+            </div>
+
+            <!-- Quiz View -->
+            <div id="view-kuiz" class="hidden">
+                <div id="quiz-start" class="text-center">
+                    <h2 class="text-3xl md:text-4xl font-extrabold title-gradient" data-lang-key="quizTitle">Cabar Minda Anda!</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto" data-lang-key="quizInstruction">
+                        Uji pemahaman anda tentang topik Kekenyalan. Kuiz ini mengandungi 20 soalan. Jawapan dan soalan akan dirawak setiap kali anda mencuba. Selamat berjaya!
+                    </p>
+                    <div class="mt-8">
+                        <button onclick="startQuiz()" class="btn-primary text-lg">
+                            <i data-lucide="play-circle" class="inline-block mr-2"></i>
+                            <span data-lang-key="btnStartQuiz">Mula Kuiz</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="quiz-container" class="hidden max-w-3xl mx-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <div id="progress" class="font-semibold theme-accent"></div>
+                        <div id="timer" class="font-mono text-lg theme-primary"></div>
+                    </div>
+                    <div class="card p-6 sm:p-8">
+                        <h3 id="question" class="text-xl md:text-2
+
